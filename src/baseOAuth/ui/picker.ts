@@ -107,6 +107,18 @@ export abstract class BasePicker {
             window.close();
           }
   
+          // Escape untrusted text (file names / MIME types can contain
+          // attacker-controlled HTML) before inserting it into innerHTML.
+          function escapeHtml(unsafe) {
+            if (!unsafe) return '';
+            return String(unsafe)
+              .replace(/&/g, "&amp;")
+              .replace(/</g, "&lt;")
+              .replace(/>/g, "&gt;")
+              .replace(/"/g, "&quot;")
+              .replace(/'/g, "&#039;");
+          }
+
           function updateFileList() {
             const fileList = document.getElementById('fileList');
             const submitButton = document.getElementById('submitButton');
@@ -121,14 +133,14 @@ export abstract class BasePicker {
               \`<div class="group p-4 border rounded-lg flex justify-between items-center hover:bg-gray-50">
                 <div>
                   <p class="font-medium text-gray-800">
-                    \${file.name}
+                    \${escapeHtml(file.name)}
                   </p>
                   <p class="text-sm text-gray-500">
-                    Type: \${file.mimeType}
+                    Type: \${escapeHtml(file.mimeType)}
                   </p>
                 </div>
                 <button
-                  data-file-id="\${file.id}"
+                  data-file-id="\${escapeHtml(file.id)}"
                   class="remove-file-btn p-2 text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors"
                   aria-label="Remove file"
                 >
